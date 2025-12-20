@@ -72,7 +72,6 @@ A robust, production-ready authentication microservice built with Fastify, TypeS
 
    **Optional Environment Variables:**
    - `PORT`: Port to run the server on (default: `3001`).
-   - `CORS_ORIGIN`: Comma-separated list of origins allowed to access the API (default: none, e.g., `http://localhost:3000`).
    - `SWAGGER_SERVERS`: Comma-separated list of servers for Swagger UI (e.g., `http://localhost:3001`).
    - `TRUST_PROXY`: Trust proxy settings (default: `loopback`).
    - `NODE_ENV`: Environment mode (`development`, `test`, `production`).

@@ -1,9 +1,4 @@
-import {
-  COOKIE_SECRET,
-  CORS_ORIGIN,
-  REDIS_URL,
-  SWAGGER_SERVERS,
-} from '@/common/env';
+import { COOKIE_SECRET, REDIS_URL, SWAGGER_SERVERS } from '@/common/env';
 import { auth } from '@/modules/auth/auth.plugin';
 import { jwk } from '@/modules/jwk/jwk.plugin';
 import { docs } from '@/plugins/docs';
@@ -22,13 +17,14 @@ interface Options {}
 export const bootstrap = fastifyPlugin<Options>(async function bootstrap(app) {
   await app.register(fastifyEtag);
 
-  if (CORS_ORIGIN) {
-    await app.register(fastifyCors, {
-      origin: CORS_ORIGIN,
-      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-      credentials: true,
-    });
-  }
+  await app.register(fastifyCors, {
+    origin(_, callback) {
+      callback(null, true);
+      return true;
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    credentials: true,
+  });
 
   await app.register(fastifyCookie, {
     secret: COOKIE_SECRET,

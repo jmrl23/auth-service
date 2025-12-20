@@ -10,8 +10,6 @@ export const PORT = get('PORT').default(3001).asPortNumber();
 
 export const TRUST_PROXY = get('TRUST_PROXY').default('loopback').asString();
 
-export const CORS_ORIGIN = get('CORS_ORIGIN').asArray(',');
-
 export const SWAGGER_SERVERS = get('SWAGGER_SERVERS').asArray(',');
 
 export const DATABASE_URL = get('DATABASE_URL').required().asString();
