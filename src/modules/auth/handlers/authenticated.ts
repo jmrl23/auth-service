@@ -11,7 +11,7 @@ export function authenticated(options: Options) {
   return async function (request: FastifyRequest) {
     if (options.refreshToken) {
       const valid = await request.server.auth.isRefreshTokenValid(
-        request.cookies.refresh_token!,
+        request.cookies['x-refresh-token'] ?? '',
       );
       if (!valid) throw new Unauthorized('Unauthorized');
     }

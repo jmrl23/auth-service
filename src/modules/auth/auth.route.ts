@@ -42,7 +42,7 @@ export default asRouteFunction(async function (app) {
         const { username, password } = request.body;
         const tokens = await this.auth.registerUser(username, password);
         const cookieExpiration = new Date(Date.now() + ms('90d'));
-        reply.setCookie('refresh_token', tokens.refreshToken, {
+        reply.setCookie('x-refresh-token', tokens.refreshToken, {
           expires: cookieExpiration,
         });
         reply.status(201);
@@ -81,7 +81,7 @@ export default asRouteFunction(async function (app) {
         const { username, password } = request.body;
         const tokens = await this.auth.loginUser(username, password);
         const cookieExpiration = new Date(Date.now() + ms('90d'));
-        reply.setCookie('refresh_token', tokens.refreshToken, {
+        reply.setCookie('x-refresh-token', tokens.refreshToken, {
           expires: cookieExpiration,
         });
         reply.status(200);
@@ -104,6 +104,7 @@ export default asRouteFunction(async function (app) {
       schema: {
         description: 'Rotate tokens',
         tags: ['Auth'],
+        security: [{ refreshTokenAuth: [] }],
         response: {
           200: {
             description: 'Access and refresh tokens',
@@ -117,10 +118,10 @@ export default asRouteFunction(async function (app) {
         },
       },
       async handler(request, reply) {
-        const refreshToken = request.cookies.refresh_token!;
-        const tokens = await this.auth.rotateTokens(refreshToken);
+        const refreshToken = request.cookies['x-refresh-token'];
+        const tokens = await this.auth.rotateTokens(refreshToken!);
         const cookieExpiration = new Date(Date.now() + ms('90d'));
-        reply.setCookie('refresh_token', tokens.refreshToken, {
+        reply.setCookie('x-refresh-token', tokens.refreshToken, {
           expires: cookieExpiration,
         });
         reply.status(200);
@@ -175,12 +176,13 @@ export default asRouteFunction(async function (app) {
       schema: {
         description: 'Logout user',
         tags: ['Auth'],
+        security: [{ refreshTokenAuth: [] }],
       },
       async handler(request, reply) {
-        const refreshToken = request.cookies.refresh_token!;
-        await this.auth.logout(refreshToken);
+        const refreshToken = request.cookies['x-refresh-token'];
+        await this.auth.logout(refreshToken!);
         reply.status(200);
-        reply.clearCookie('refresh_token');
+        reply.clearCookie('x-refresh-token');
       },
     });
 });
