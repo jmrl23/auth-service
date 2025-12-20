@@ -1,5 +1,6 @@
 import { FastifyRequest } from 'fastify';
 import { Unauthorized } from 'http-errors';
+import z from 'zod';
 
 interface Options {
   accessToken?: true;
@@ -18,7 +19,7 @@ export function authenticated(options: Options) {
       const [scheme, token] = request.headers.authorization?.split(' ') ?? [];
       if (scheme !== 'Bearer') throw new Unauthorized('Unauthorized');
       try {
-        await request.server.jwk.verify(token);
+        await request.server.jwk.verify(z.jwt().parse(token));
       } catch {
         throw new Unauthorized('Unauthorized');
       }

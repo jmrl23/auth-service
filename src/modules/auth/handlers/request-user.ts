@@ -1,5 +1,6 @@
 import { Session } from '@/modules/auth/schemas/session.schema';
 import { FastifyRequest } from 'fastify';
+import z from 'zod';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -14,7 +15,9 @@ export async function requestUser(request: FastifyRequest) {
   if (scheme !== 'Bearer') return;
 
   try {
-    const payload = (await request.server.jwk.verify(token)) as Session;
+    const payload = (await request.server.jwk.verify(
+      z.jwt().parse(token),
+    )) as Session;
     request.session.user = payload.user;
   } catch {}
 }
