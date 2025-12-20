@@ -14,7 +14,8 @@ WORKDIR /app
 
 COPY --from=builder /app/build ./build
 COPY ./public ./public
-COPY ./package.json ./yarn.lock ./
+COPY ./drizzle ./drizzle
+COPY ./package.json ./yarn.lock ./drizzle-config.ts ./
 COPY ./www ./www
 
 RUN yarn install --production && \
