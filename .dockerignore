@@ -1,0 +1,10 @@
+.git/
+node_modules/
+build/
+coverage/
+
+.env*
+
+.gitignore
+
+google-application-credentials.json

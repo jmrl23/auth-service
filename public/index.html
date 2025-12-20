@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auth Service</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.2.0/github-markdown.min.css"
+      integrity="sha512-Ya9H+OPj8NgcQk34nCrbehaA0atbzGdZCI2uCbqVRELgnlrh8vQ2INMnkadVMSniC54HChLIh5htabVuKJww8g=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <style>
+      body {
+        margin: 0;
+        background-color: #0d1117;
+      }
+      .markdown-body {
+        box-sizing: border-box;
+        min-width: 200px;
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 45px;
+        background-color: #0d1117;
+        color: #c9d1d9;
+      }
+      @media (max-width: 767px) {
+        .markdown-body {
+          padding: 15px;
+        }
+      }
+      .hero {
+        text-align: center;
+        padding: 3rem 0;
+      }
+      /* High specificity to override markdown-body styles */
+      .markdown-body a.btn {
+        display: inline-block;
+        padding: 10px 20px;
+        background-color: #238636;
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: bold;
+        margin: 10px;
+      }
+      .markdown-body a.btn:hover {
+        background-color: #2ea043;
+        text-decoration: none;
+      }
+      .markdown-body a.btn-secondary {
+        background-color: #30363d;
+        border: 1px solid #8b949e;
+      }
+      .markdown-body a.btn-secondary:hover {
+        background-color: #424a53;
+      }
+    </style>
+  </head>
+  <body class="markdown-body">
+    <div class="hero">
+      <h1>Auth Service</h1>
+      <p style="font-size: 1.2em; color: #8b949e">
+        Secure, production-ready authentication microservice.
+      </p>
+      <div>
+        <a href="/docs" class="btn">API Documentation</a>
+        <a
+          href="https://github.com/jmrl23/auth-service"
+          target="_blank"
+          class="btn btn-secondary"
+          >GitHub Repository</a
+        >
+      </div>
+    </div>
+
+    <hr style="background-color: #30363d" />
+
+    <h2>Features</h2>
+    <ul>
+      <li>
+        <strong>Secure Authentication</strong>: User registration and login with
+        bcrypt password hashing.
+      </li>
+      <li>
+        <strong>JWT Management</strong>: Asymmetric signing (RS256, PS256) via
+        Google Cloud KMS.
+      </li>
+      <li>
+        <strong>Session Handling</strong>: Secure cookie-based session
+        management.
+      </li>
+      <li>
+        <strong>Security</strong>: Token rotation, Rate limiting, and JWK
+        integration.
+      </li>
+    </ul>
+
+    <footer>
+      <p
+        style="
+          text-align: center;
+          margin-top: 3rem;
+          color: #8b949e;
+          font-size: 0.9em;
+        "
+      >
+        Auth Service &copy; 2025
+      </p>
+    </footer>
+  </body>
+</html>

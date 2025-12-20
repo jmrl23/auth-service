@@ -1,0 +1,8 @@
+node_modules/
+build/
+coverage/
+
+.env*.local
+.env.keys
+
+google-application-credentials.json
