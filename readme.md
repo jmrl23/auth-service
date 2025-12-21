@@ -118,7 +118,7 @@ docker run -p 3001:3001 --env-file .env auth-service
 Once the server is running, you can access the Swagger UI documentation at:
 
 ```text
-http://localhost:3001/docs
+http://localhost:3001/documentation
 ```
 
 ### Key Endpoints
