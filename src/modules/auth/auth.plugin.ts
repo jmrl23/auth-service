@@ -1,5 +1,5 @@
 import { AuthService } from '@/modules/auth/auth.service';
-import { requestUser } from '@/modules/auth/handlers/request-user';
+import { requestSession } from '@/modules/auth/handlers/request-session';
 import fastifyPlugin from 'fastify-plugin';
 
 declare module 'fastify' {
@@ -13,7 +13,7 @@ export const auth = fastifyPlugin(
     const authService = new AuthService(app.jwk);
     const jwks = await app.jwk.getKeys();
 
-    app.addHook('onRequest', requestUser);
+    app.addHook('onRequest', requestSession);
 
     app.decorate('auth', authService);
 
