@@ -37,13 +37,14 @@ export class AuthService {
 
   async loginUser(username: string, password: string): Promise<Tokens> {
     const userExists = await this.isUserExists(username);
-    if (!userExists) throw new Unauthorized('User not found');
+    if (!userExists) throw new Unauthorized('Invalid username or password');
     const [user] = await db
       .select({ id: userTable.id, password: userTable.password })
       .from(userTable)
       .where(eq(userTable.username, username));
     const isPasswordValid = await bcrypt.compare(password, user.password);
-    if (!isPasswordValid) throw new Unauthorized('Invalid password');
+    if (!isPasswordValid)
+      throw new Unauthorized('Invalid username or password');
     return this.generateTokens(user.id);
   }
 

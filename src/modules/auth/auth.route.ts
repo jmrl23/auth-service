@@ -106,7 +106,7 @@ export default asRouteFunction(async function (app) {
       schema: {
         description: 'Rotate tokens',
         tags: ['Auth'],
-        security: [{ csrfTokenAuth: [] }, { refreshTokenAuth: [] }],
+        security: [{ csrfTokenAuth: [] }],
         response: {
           200: {
             description: 'Access and refresh tokens',
@@ -178,7 +178,7 @@ export default asRouteFunction(async function (app) {
       schema: {
         description: 'Logout user',
         tags: ['Auth'],
-        security: [{ csrfTokenAuth: [] }, { refreshTokenAuth: [] }],
+        security: [{ csrfTokenAuth: [] }],
       },
       async handler(request, reply) {
         const refreshToken = request.cookies['x-refresh-token'];

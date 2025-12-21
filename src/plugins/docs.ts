@@ -51,11 +51,6 @@ export const docs = fastifyPlugin<Options>(
               scheme: 'bearer',
               bearerFormat: 'JWT',
             },
-            refreshTokenAuth: {
-              type: 'apiKey',
-              name: 'x-refresh-token',
-              in: 'header',
-            },
             csrfTokenAuth: {
               type: 'apiKey',
               name: 'x-csrf-token',
