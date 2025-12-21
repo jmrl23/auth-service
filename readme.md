@@ -10,6 +10,7 @@ A robust, production-ready authentication microservice built with Fastify, TypeS
 - **Token Rotation**: Refresh token rotation for enhanced security.
 - **JWK Integration**: JSON Web Key (JWK) caching and verification services.
 - **Rate Limiting**: Built-in rate limiting using Redis.
+- **CSRF Protection**: Secure CSRF token generation and verification.
 - **Documentation**: Auto-generated Swagger/OpenAPI documentation.
 - **Database**: PostgreSQL with Drizzle ORM for type-safe database interactions.
 - **Caching**: Redis-based caching for JWK sets and sessions.
@@ -26,6 +27,7 @@ A robust, production-ready authentication microservice built with Fastify, TypeS
   - [Google Cloud KMS](https://cloud.google.com/security-key-management) (Key Management Service)
   - `jose` for JWT operations
   - `bcrypt` for password hashing
+  - `@fastify/csrf-protection` for CSRF defense
 - **Validation**: [Zod](https://zod.dev/)
 - **Testing**: Jest
 
@@ -121,11 +123,12 @@ http://localhost:3001/docs
 
 ### Key Endpoints
 
-- **POST** `/register`: Register a new user.
-- **POST** `/login`: Authenticate a user and receive tokens.
-- **POST** `/refresh`: Rotate refresh tokens to get a new access token.
-- **GET** `/session`: Get the current session information (requires valid access token).
-- **DELETE** `/logout`: Revoke the refresh token and log out.
+- **GET** `/csrf-token`: Retrieve a CSRF token (required for state-changing requests).
+- **POST** `/auth/register`: Register a new user.
+- **POST** `/auth/login`: Authenticate a user and receive tokens.
+- **POST** `/auth/refresh`: Rotate refresh tokens to get a new access token.
+- **GET** `/auth/session`: Get the current session information (requires valid access token).
+- **DELETE** `/auth/logout`: Revoke the refresh token and log out.
 
 ## Project Structure
 
@@ -136,7 +139,7 @@ src/
 ├── modules/        # Feature modules
 │   ├── auth/       # Authentication logic (routes, schemas, handlers)
 │   └── jwk/        # JWK service and Google Cloud KMS integration
-├── plugins/        # Fastify plugins (docs, routes)
+├── plugins/        # Fastify plugins (docs, routes, csrf)
 ├── bootstrap.ts    # Plugin registration
 ├── server.ts       # Fastify server setup
 └── main.ts         # Application entry point
