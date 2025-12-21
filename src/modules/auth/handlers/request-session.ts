@@ -15,9 +15,8 @@ export async function requestSession(request: FastifyRequest) {
   if (scheme !== 'Bearer') return;
 
   try {
-    const payload = session.parse(
+    request.session = session.parse(
       await request.server.jwk.verify(z.jwt().parse(token)),
     );
-    request.session.user = payload.user;
   } catch {}
 }

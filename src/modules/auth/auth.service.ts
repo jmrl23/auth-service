@@ -5,7 +5,6 @@ import { JwkService } from '@/modules/jwk/jwk.service';
 import bcrypt from 'bcrypt';
 import { and, eq } from 'drizzle-orm';
 import { Conflict, Unauthorized } from 'http-errors';
-import * as jose from 'jose';
 import ms from 'ms';
 import randomstring from 'randomstring';
 
@@ -78,6 +77,15 @@ export class AuthService {
       .where(eq(refreshTokenTable.token, refreshToken));
   }
 
+  public async createSession(userId: string): Promise<Session> {
+    const session: Session = {
+      user: {
+        id: userId,
+      },
+    };
+    return session;
+  }
+
   private async generateTokens(
     userId: string,
     refreshToken?: string,
@@ -125,7 +133,6 @@ export class AuthService {
     })}`;
     if (!expiresAt) {
       expiresAt = new Date();
-      // 90 days default expiration
       expiresAt.setDate(expiresAt.getDate() + 90);
     }
     const [refreshToken] = await db
@@ -151,14 +158,9 @@ export class AuthService {
     userId: string,
     expirationMs: number = ms('15m'),
   ): Promise<string> {
-    const payload: jose.JWTPayload & Session = {
-      user: { id: userId },
-    };
+    const session = await this.createSession(userId);
     const exp = Math.floor((Date.now() + expirationMs) / 1000);
-    const accessToken = await this.jwk.sign({
-      ...payload,
-      exp,
-    });
+    const accessToken = await this.jwk.sign({ ...session, exp });
     return accessToken;
   }
 }

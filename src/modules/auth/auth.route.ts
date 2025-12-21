@@ -43,7 +43,7 @@ export default asRouteFunction(async function (app) {
         const { username, password } = request.body;
         const tokens = await this.auth.registerUser(username, password);
         const cookieExpiration = new Date(Date.now() + ms('90d'));
-        reply.setCookie('x-refresh-token', tokens.refreshToken, {
+        reply.setCookie('refresh-token', tokens.refreshToken, {
           expires: cookieExpiration,
         });
         reply.status(201);
@@ -83,7 +83,7 @@ export default asRouteFunction(async function (app) {
         const { username, password } = request.body;
         const tokens = await this.auth.loginUser(username, password);
         const cookieExpiration = new Date(Date.now() + ms('90d'));
-        reply.setCookie('x-refresh-token', tokens.refreshToken, {
+        reply.setCookie('refresh-token', tokens.refreshToken, {
           expires: cookieExpiration,
         });
         reply.status(200);
@@ -120,10 +120,10 @@ export default asRouteFunction(async function (app) {
         },
       },
       async handler(request, reply) {
-        const refreshToken = request.cookies['x-refresh-token'];
+        const refreshToken = request.cookies['refresh-token'];
         const tokens = await this.auth.rotateTokens(refreshToken!);
         const cookieExpiration = new Date(Date.now() + ms('90d'));
-        reply.setCookie('x-refresh-token', tokens.refreshToken, {
+        reply.setCookie('refresh-token', tokens.refreshToken, {
           expires: cookieExpiration,
         });
         reply.status(200);
@@ -181,10 +181,10 @@ export default asRouteFunction(async function (app) {
         security: [{ csrfTokenAuth: [] }],
       },
       async handler(request, reply) {
-        const refreshToken = request.cookies['x-refresh-token'];
+        const refreshToken = request.cookies['refresh-token'];
         await this.auth.logout(refreshToken!);
         reply.status(200);
-        reply.clearCookie('x-refresh-token');
+        reply.clearCookie('refresh-token');
       },
     });
 });
