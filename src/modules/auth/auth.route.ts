@@ -19,7 +19,7 @@ export default asRouteFunction(async function (app) {
       config: {
         rateLimit: {
           max: 5,
-          timeWindow: '5m',
+          timeWindow: ms('5m'),
         },
       },
       schema: {
@@ -59,7 +59,7 @@ export default asRouteFunction(async function (app) {
       config: {
         rateLimit: {
           max: 10,
-          timeWindow: '5m',
+          timeWindow: ms('5m'),
         },
       },
       schema: {
@@ -99,7 +99,7 @@ export default asRouteFunction(async function (app) {
       config: {
         rateLimit: {
           max: 5,
-          timeWindow: '5m',
+          timeWindow: ms('5m'),
         },
       },
       onRequest: [authenticated({ refreshToken: true })],
@@ -139,7 +139,7 @@ export default asRouteFunction(async function (app) {
       config: {
         rateLimit: {
           max: 120,
-          timeWindow: '1m',
+          timeWindow: ms('1m'),
         },
       },
       onRequest: [authenticated({ accessToken: true })],
@@ -171,7 +171,7 @@ export default asRouteFunction(async function (app) {
       config: {
         rateLimit: {
           max: 5,
-          timeWindow: '5m',
+          timeWindow: ms('5m'),
         },
       },
       onRequest: [authenticated({ refreshToken: true })],

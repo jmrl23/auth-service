@@ -11,11 +11,19 @@ import fastifyRateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import { fastifyPlugin } from 'fastify-plugin';
 import Redis from 'ioredis';
+import ms from 'ms';
 import path from 'node:path';
 
 interface Options {}
 
 export const bootstrap = fastifyPlugin<Options>(async function bootstrap(app) {
+  await app.register(fastifyRateLimit, {
+    redis: new Redis(REDIS_URL),
+    nameSpace: 'RateLimit:',
+    max: 120,
+    timeWindow: ms('5m'),
+  });
+
   await app.register(fastifyEtag);
 
   await app.register(fastifyCors, {
@@ -41,13 +49,6 @@ export const bootstrap = fastifyPlugin<Options>(async function bootstrap(app) {
   await app.register(jwk);
 
   await app.register(auth);
-
-  await app.register(fastifyRateLimit, {
-    redis: new Redis(REDIS_URL),
-    nameSpace: 'rate_limit:',
-    max: 120,
-    timeWindow: 60,
-  });
 
   await app.register(docs, {
     servers: SWAGGER_SERVERS?.map((url) => ({ url })),
