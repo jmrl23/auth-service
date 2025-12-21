@@ -56,6 +56,11 @@ export const docs = fastifyPlugin<Options>(
               name: 'x-refresh-token',
               in: 'header',
             },
+            csrfTokenAuth: {
+              type: 'apiKey',
+              name: 'x-csrf-token',
+              in: 'header',
+            },
           },
         },
       },

@@ -1,6 +1,7 @@
 import { COOKIE_SECRET, REDIS_URL, SWAGGER_SERVERS } from '@/common/env';
 import { auth } from '@/modules/auth/auth.plugin';
 import { jwk } from '@/modules/jwk/jwk.plugin';
+import { csrfProtection } from '@/plugins/csrf-protection';
 import { docs } from '@/plugins/docs';
 import { routes } from '@/plugins/routes';
 import fastifyCookie from '@fastify/cookie';
@@ -41,15 +42,21 @@ export const bootstrap = fastifyPlugin<Options>(async function bootstrap(app) {
 
   await app.register(auth);
 
-  await app.register(docs, {
-    servers: SWAGGER_SERVERS?.map((url) => ({ url })),
-  });
-
   await app.register(fastifyRateLimit, {
     redis: new Redis(REDIS_URL),
     nameSpace: 'rate_limit:',
     max: 120,
     timeWindow: 60,
+  });
+
+  await app.register(docs, {
+    servers: SWAGGER_SERVERS?.map((url) => ({ url })),
+  });
+
+  await app.register(csrfProtection, {
+    path: '/csrf-token',
+    protectedRoutes: ['/auth'],
+    headerName: 'x-csrf-token',
   });
 
   await app.register(routes, {
