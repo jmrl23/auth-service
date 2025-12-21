@@ -1,10 +1,7 @@
-import {
-  CRYPTO_KEY_PATH,
-  GOOGLE_APPLICATION_CREDENTIALS,
-  REDIS_URL,
-} from '@/common/env';
+import { REDIS_URL } from '@/common/env';
+import { gcloudKmsClient } from '@/common/gcloud-kms-client';
 import { JwkService } from '@/modules/jwk/jwk.service';
-import { KeyManagementServiceClient } from '@google-cloud/kms';
+import { KmsService } from '@/modules/kms/kms.service';
 import KeyvRedis from '@keyv/redis';
 import { createCache } from 'cache-manager';
 import fastifyPlugin from 'fastify-plugin';
@@ -23,17 +20,14 @@ export const jwk = fastifyPlugin(
       stores: [
         new Keyv({
           store: new KeyvRedis(REDIS_URL),
-          namespace: 'AuthService',
-          ttl: ms('30d'),
+          namespace: 'JWK',
+          ttl: ms('7d'),
         }),
       ],
     });
 
-    const client = new KeyManagementServiceClient({
-      keyFilename: GOOGLE_APPLICATION_CREDENTIALS,
-    });
-
-    const jwkService = new JwkService(cache, client, CRYPTO_KEY_PATH);
+    const kmsService = new KmsService(gcloudKmsClient);
+    const jwkService = new JwkService(cache, kmsService);
 
     app.decorate('jwk', jwkService);
   },

@@ -1,6 +1,8 @@
 # Auth Service
 
-A robust, production-ready authentication microservice built with Fastify, TypeScript, and Google Cloud KMS. This service provides secure user management, token issuance, and session handling using asymmetric encryption for JWTs.
+## Overview
+
+**Auth Service** is a secure, production-grade authentication microservice built with Fastify and TypeScript. It leverages Google Cloud KMS for asymmetric JWT signing, ensuring cryptographic keys are managed with the highest security standards. This service offers a comprehensive authentication solution featuring user management, session handling, token rotation, rate limiting, and CSRF protection.
 
 ## Features
 
@@ -22,13 +24,15 @@ A robust, production-ready authentication microservice built with Fastify, TypeS
 - **Language**: TypeScript
 - **Database**: PostgreSQL
 - **ORM**: [Drizzle ORM](https://orm.drizzle.team/)
-- **Caching**: Redis (via `ioredis` and `keyv`)
+- **Caching**: Redis (via `cache-manager` and `keyv`)
 - **Security**:
   - [Google Cloud KMS](https://cloud.google.com/security-key-management) (Key Management Service)
   - `jose` for JWT operations
   - `bcrypt` for password hashing
   - `@fastify/csrf-protection` for CSRF defense
 - **Validation**: [Zod](https://zod.dev/)
+- **Documentation**: Swagger / OpenAPI (via `@fastify/swagger`)
+- **Logging**: Pino
 - **Testing**: Jest
 
 ## Prerequisites
@@ -54,8 +58,6 @@ A robust, production-ready authentication microservice built with Fastify, TypeS
 
    ```bash
    yarn install
-   # or
-   npm install
    ```
 
 3. **Environment Configuration**
@@ -70,7 +72,6 @@ A robust, production-ready authentication microservice built with Fastify, TypeS
    - `REDIS_URL`: Connection string for Redis (e.g., `redis://localhost:6379`).
    - `COOKIE_SECRET`: A strong secret string for signing cookies.
    - `CRYPTO_KEY_PATH`: The Google Cloud KMS key resource path (format: `projects/{project}/locations/{location}/keyRings/{keyRing}/cryptoKeys/{cryptoKey}`).
-   - `GOOGLE_APPLICATION_CREDENTIALS`: Path to your Google Cloud Service Account JSON key file.
 
    **Optional Environment Variables:**
    - `PORT`: Port to run the server on (default: `3001`).
@@ -82,7 +83,7 @@ A robust, production-ready authentication microservice built with Fastify, TypeS
    Push the schema to the database:
 
    ```bash
-   npx drizzle-kit push
+   yarn drizzle-kit push
    ```
 
 ## Running the Application
@@ -138,7 +139,8 @@ src/
 ├── db/             # Database schema and configuration
 ├── modules/        # Feature modules
 │   ├── auth/       # Authentication logic (routes, schemas, handlers)
-│   └── jwk/        # JWK service and Google Cloud KMS integration
+│   ├── jwk/        # JWK service (Token signing/verification)
+│   └── kms/        # Google Cloud KMS integration
 ├── plugins/        # Fastify plugins (docs, routes, csrf)
 ├── bootstrap.ts    # Plugin registration
 ├── server.ts       # Fastify server setup
@@ -157,4 +159,4 @@ src/
 
 ## License
 
-This project is licensed under the MIT License.
+This project is licensed under the [MIT License](./LICENSE).
