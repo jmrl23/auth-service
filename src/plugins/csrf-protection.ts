@@ -65,8 +65,10 @@ export const csrfProtection = fastifyPlugin<Options>(
       }
 
       const protectedRoutes = new Set(options.protectedRoutes);
-      if (protectedRoutes.has(request.url)) {
-        return app.csrfProtection(request, reply, next);
+      for (const route of protectedRoutes) {
+        if (request.url.startsWith(route)) {
+          return app.csrfProtection(request, reply, next);
+        }
       }
 
       next();

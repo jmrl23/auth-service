@@ -6,3 +6,6 @@ coverage/
 .env.keys
 
 google-application-credentials.json
+
+.gcloudignore
+app.yaml
