@@ -114,11 +114,7 @@ export class AuthService {
               eq(refreshTokenTable.revoked, false),
             ),
           )
-          .$withCache({
-            config: {
-              ex: 15,
-            },
-          });
+          .$withCache(false);
         if (!currentToken || !currentToken.parentRefreshTokenId) break;
         invalidTokenIds.push(currentToken.id);
         pointer = currentToken.parentRefreshTokenId;
@@ -139,11 +135,7 @@ export class AuthService {
               eq(refreshTokenTable.revoked, false),
             ),
           )
-          .$withCache({
-            config: {
-              ex: 15,
-            },
-          });
+          .$withCache(false);
         if (!currentToken || !currentToken?.parentRefreshTokenId) break;
         invalidTokenIds.push(currentToken.id);
         pointer = currentToken.id;
