@@ -19,9 +19,7 @@ export class AuthService {
 
   async registerUser(username: string, password: string): Promise<Tokens> {
     const userExists = await this.isUserExists(username);
-    if (userExists) {
-      throw new Conflict('User already exists');
-    }
+    if (userExists) throw new Conflict('User already exists');
     const hashedPassword = await bcrypt.hash(password, 10);
     const [user] = await db
       .insert(userTable)
@@ -40,7 +38,10 @@ export class AuthService {
     const [user] = await db
       .select({ id: userTable.id, password: userTable.password })
       .from(userTable)
-      .where(eq(userTable.username, username));
+      .where(eq(userTable.username, username))
+      .$withCache({
+        config: { ex: 15 },
+      });
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid)
       throw new Unauthorized('Invalid username or password');
@@ -55,7 +56,12 @@ export class AuthService {
         parentRefreshTokenId: refreshTokenTable.parentRefreshTokenId,
       })
       .from(refreshTokenTable)
-      .where(eq(refreshTokenTable.token, refreshToken));
+      .where(eq(refreshTokenTable.token, refreshToken))
+      .$withCache({
+        config: {
+          ex: 60,
+        },
+      });
 
     const valid = await this.isRefreshTokenValid(refreshToken);
 
@@ -65,9 +71,21 @@ export class AuthService {
   }
 
   public async isRefreshTokenValid(refreshToken: string): Promise<boolean> {
-    const token = await db.query.refreshTokenTable.findFirst({
-      where: eq(refreshTokenTable.token, refreshToken),
-    });
+    const [token] = await db
+      .select({
+        id: refreshTokenTable.id,
+        userId: refreshTokenTable.userId,
+        parentRefreshTokenId: refreshTokenTable.parentRefreshTokenId,
+        revoked: refreshTokenTable.revoked,
+        expiresAt: refreshTokenTable.expiresAt,
+      })
+      .from(refreshTokenTable)
+      .where(eq(refreshTokenTable.token, refreshToken))
+      .$withCache({
+        config: {
+          ex: 60,
+        },
+      });
 
     if (!token) return false;
 
@@ -90,7 +108,17 @@ export class AuthService {
             parentRefreshTokenId: refreshTokenTable.parentRefreshTokenId,
           })
           .from(refreshTokenTable)
-          .where(eq(refreshTokenTable.id, pointer));
+          .where(
+            and(
+              eq(refreshTokenTable.id, pointer),
+              eq(refreshTokenTable.revoked, false),
+            ),
+          )
+          .$withCache({
+            config: {
+              ex: 15,
+            },
+          });
         if (!currentToken || !currentToken.parentRefreshTokenId) break;
         invalidTokenIds.push(currentToken.id);
         pointer = currentToken.parentRefreshTokenId;
@@ -105,7 +133,17 @@ export class AuthService {
             parentRefreshTokenId: refreshTokenTable.parentRefreshTokenId,
           })
           .from(refreshTokenTable)
-          .where(eq(refreshTokenTable.parentRefreshTokenId, pointer));
+          .where(
+            and(
+              eq(refreshTokenTable.parentRefreshTokenId, pointer),
+              eq(refreshTokenTable.revoked, false),
+            ),
+          )
+          .$withCache({
+            config: {
+              ex: 15,
+            },
+          });
         if (!currentToken || !currentToken?.parentRefreshTokenId) break;
         invalidTokenIds.push(currentToken.id);
         pointer = currentToken.id;
@@ -172,7 +210,10 @@ export class AuthService {
       const [user] = await db
         .select({ id: userTable.id })
         .from(userTable)
-        .where(eq(userTable.username, username));
+        .where(eq(userTable.username, username))
+        .$withCache({
+          config: { ex: 15 },
+        });
       return user?.id !== undefined;
     } catch {
       return false;

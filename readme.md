@@ -15,7 +15,7 @@
 - **CSRF Protection**: Secure CSRF token generation and verification.
 - **Documentation**: Auto-generated Swagger/OpenAPI documentation.
 - **Database**: PostgreSQL with Drizzle ORM for type-safe database interactions.
-- **Caching**: Redis-based caching for JWK sets and sessions.
+- **Caching**: Upstash Redis for JWK sets, sessions, and database queries.
 
 ## Tech Stack
 
@@ -24,7 +24,7 @@
 - **Language**: TypeScript
 - **Database**: PostgreSQL
 - **ORM**: [Drizzle ORM](https://orm.drizzle.team/)
-- **Caching**: Redis (via `cache-manager` and `keyv`)
+- **Caching**: Upstash Redis (via `@upstash/redis`, `cache-manager`, and `keyv`)
 - **Security**:
   - [Google Cloud KMS](https://cloud.google.com/security-key-management) (Key Management Service)
   - `jose` for JWT operations
@@ -39,7 +39,7 @@
 
 - Node.js (v18+ or LTS)
 - PostgreSQL
-- Redis
+- Redis (or Upstash Redis)
 - Google Cloud Platform Account
   - Enabled Cloud KMS API
   - A Key Ring and Crypto Key created
