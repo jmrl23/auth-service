@@ -1,7 +1,7 @@
 import { db } from '@/common/db';
 import { refreshTokenTable, userTable } from '@/db/schema';
 import { Session } from '@/modules/auth/schemas/session.schema';
-import { JwkService } from '@/modules/jwk/jwk.service';
+import { JWKService } from '@/modules/jwk/jwk.service';
 import bcrypt from 'bcrypt';
 import { and, eq, inArray } from 'drizzle-orm';
 import { Conflict, Unauthorized } from 'http-errors';
@@ -15,7 +15,7 @@ type Tokens = {
 };
 
 export class AuthService {
-  constructor(private readonly jwk: JwkService) {}
+  constructor(private readonly jwk: JWKService) {}
 
   async registerUser(username: string, password: string): Promise<Tokens> {
     const userExists = await this.isUserExists(username);

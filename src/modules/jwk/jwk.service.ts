@@ -1,13 +1,13 @@
 import { CRYPTO_KEY_PATH } from '@/common/env';
-import { KmsService } from '@/modules/kms/kms.service';
+import { KMSService } from '@/modules/kms/kms.service';
 import { Cache } from 'cache-manager';
 import * as jose from 'jose';
 import ms from 'ms';
 
-export class JwkService {
+export class JWKService {
   constructor(
     private readonly cache: Cache,
-    private readonly kms: KmsService,
+    private readonly kms: KMSService,
   ) {}
 
   public async getKeys(revalidate: boolean = false): Promise<jose.JWK[]> {

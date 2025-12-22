@@ -1,6 +1,6 @@
 import { REDIS_URL } from '@/common/env';
-import { JwkService } from '@/modules/jwk/jwk.service';
-import { KmsService } from '@/modules/kms/kms.service';
+import { JWKService } from '@/modules/jwk/jwk.service';
+import { KMSService } from '@/modules/kms/kms.service';
 import { KeyManagementServiceClient } from '@google-cloud/kms';
 import KeyvRedis from '@keyv/redis';
 import { createCache } from 'cache-manager';
@@ -11,7 +11,7 @@ import ms from 'ms';
 
 declare module 'fastify' {
   interface FastifyInstance {
-    jwk: JwkService;
+    jwk: JWKService;
   }
 }
 
@@ -32,8 +32,8 @@ export const jwk = fastifyPlugin(
       }),
     });
 
-    const kmsService = new KmsService(kmsClient);
-    const jwkService = new JwkService(cache, kmsService);
+    const kmsService = new KMSService(kmsClient);
+    const jwkService = new JWKService(cache, kmsService);
 
     app.decorate('jwk', jwkService);
   },

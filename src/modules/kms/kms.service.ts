@@ -34,7 +34,7 @@ type Digest = {
   sha512?: Buffer;
 };
 
-export class KmsService {
+export class KMSService {
   constructor(private readonly client: KeyManagementServiceClient) {}
 
   public async getPublicKey(versionName?: string | null) {
