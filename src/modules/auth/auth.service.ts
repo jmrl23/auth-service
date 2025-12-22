@@ -151,7 +151,7 @@ export class AuthService {
     return valid;
   }
 
-  public async logout(refreshToken: string): Promise<void> {
+  public async logoutUser(refreshToken: string): Promise<void> {
     await db
       .update(refreshTokenTable)
       .set({ revoked: true })
@@ -171,7 +171,7 @@ export class AuthService {
     userId: string,
     refreshToken?: string,
   ): Promise<Tokens> {
-    let parentId!: string;
+    let parentRefreshTokenId: string | undefined;
     if (refreshToken) {
       const [token] = await db
         .update(refreshTokenTable)
@@ -185,11 +185,11 @@ export class AuthService {
         .returning({
           id: refreshTokenTable.id,
         });
-      parentId = token.id;
+      parentRefreshTokenId = token.id;
     }
     const [accessToken, refresh] = await Promise.all([
-      this.createAccessToken(userId),
-      this.createRefreshToken(userId, parentId),
+      this.createAccessToken(userId, ms('15m')),
+      this.createRefreshToken(userId, 90, parentRefreshTokenId),
     ]);
     return {
       accessToken,
@@ -214,17 +214,16 @@ export class AuthService {
 
   private async createRefreshToken(
     userId: string,
+    expiresDays: number,
     refreshTokenId?: string,
-    expiresAt?: Date,
   ): Promise<RefreshToken> {
     const token = `refresh_${randomstring.generate({
       length: 64,
       charset: ['alphanumeric'],
     })}`;
-    if (!expiresAt) {
-      expiresAt = new Date();
-      expiresAt.setDate(expiresAt.getDate() + 90);
-    }
+
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + expiresDays);
 
     const [refreshToken] = await db
       .insert(refreshTokenTable)
@@ -248,7 +247,7 @@ export class AuthService {
 
   private async createAccessToken(
     userId: string,
-    expirationMs: number = ms('15m'),
+    expirationMs: number,
   ): Promise<string> {
     const session = await this.createSession(userId);
     const exp = Math.floor((Date.now() + expirationMs) / 1000);

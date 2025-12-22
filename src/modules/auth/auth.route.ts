@@ -201,7 +201,7 @@ export default asRouteFunction(async function (app) {
       },
       async handler(request, reply) {
         const refreshToken = request.cookies['refresh-token'];
-        await this.auth.logout(refreshToken!);
+        await this.auth.logoutUser(refreshToken!);
         reply.status(200);
         reply.clearCookie('refresh-token');
         dbLog('auth.logout', {
