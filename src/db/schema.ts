@@ -1,6 +1,8 @@
 import {
   boolean,
+  json,
   pgTable,
+  text,
   timestamp,
   uuid,
   varchar,
@@ -53,15 +55,25 @@ export const refreshTokenTable = pgTable('refresh_token', {
   userId: uuid('user_id')
     .notNull()
     .references(() => userTable.id),
-  token: varchar('token', {
-    length: 255,
-  })
-    .unique()
-    .notNull(),
+  token: text('token').unique().notNull(),
   revoked: boolean('revoked').default(false).notNull(),
   expiresAt: timestamp('expires_at', {
     mode: 'string',
     withTimezone: true,
     precision: 3,
   }).notNull(),
+});
+
+export const logTable = pgTable('log', {
+  id: uuid('id').defaultRandom().primaryKey().notNull(),
+  createdAt: timestamp('created_at', {
+    mode: 'string',
+    withTimezone: true,
+    precision: 3,
+  })
+    .defaultNow()
+    .notNull(),
+  userId: uuid('user_id').references(() => userTable.id),
+  event: text('event').notNull(),
+  data: json('data').notNull(),
 });
