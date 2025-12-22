@@ -3,7 +3,7 @@ import { refreshTokenTable, userTable } from '@/db/schema';
 import { Session } from '@/modules/auth/schemas/session.schema';
 import { JwkService } from '@/modules/jwk/jwk.service';
 import bcrypt from 'bcrypt';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { Conflict, Unauthorized } from 'http-errors';
 import ms from 'ms';
 import randomstring from 'randomstring';
@@ -48,14 +48,18 @@ export class AuthService {
   }
 
   public async rotateTokens(refreshToken: string): Promise<Tokens> {
-    const token = await db.query.refreshTokenTable.findFirst({
-      where: eq(refreshTokenTable.token, refreshToken),
-    });
-    if (!token || token.revoked) throw Unauthorized('Invalid refresh token');
-    const now = new Date();
-    if (new Date(token.expiresAt) <= now) {
-      throw Unauthorized('Invalid refresh token');
-    }
+    const [token] = await db
+      .select({
+        id: refreshTokenTable.id,
+        userId: refreshTokenTable.userId,
+        parentRefreshTokenId: refreshTokenTable.parentRefreshTokenId,
+      })
+      .from(refreshTokenTable)
+      .where(eq(refreshTokenTable.token, refreshToken));
+
+    const valid = await this.isRefreshTokenValid(refreshToken);
+
+    if (!token || !valid) throw new Unauthorized('Unauthorized');
     const tokens = await this.generateTokens(token.userId, refreshToken);
     return tokens;
   }
@@ -64,10 +68,57 @@ export class AuthService {
     const token = await db.query.refreshTokenTable.findFirst({
       where: eq(refreshTokenTable.token, refreshToken),
     });
-    if (!token || token.revoked) return false;
+
+    if (!token) return false;
+
+    let valid = true;
+
+    if (token.revoked) valid = false;
+
     const now = new Date();
-    if (new Date(token.expiresAt) <= now) return false;
-    return true;
+    if (token && new Date(token.expiresAt) <= now) valid = false;
+
+    if (!valid) {
+      const invalidTokenIds = [];
+      let pointer = token.parentRefreshTokenId;
+
+      while (true) {
+        if (!pointer) break;
+        const [currentToken] = await db
+          .select({
+            id: refreshTokenTable.id,
+            parentRefreshTokenId: refreshTokenTable.parentRefreshTokenId,
+          })
+          .from(refreshTokenTable)
+          .where(eq(refreshTokenTable.id, pointer));
+        if (!currentToken || !currentToken.parentRefreshTokenId) break;
+        invalidTokenIds.push(currentToken.id);
+        pointer = currentToken.parentRefreshTokenId;
+        if (!pointer) break;
+      }
+
+      while (true) {
+        if (!pointer) pointer = token.id;
+        const [currentToken] = await db
+          .select({
+            id: refreshTokenTable.id,
+            parentRefreshTokenId: refreshTokenTable.parentRefreshTokenId,
+          })
+          .from(refreshTokenTable)
+          .where(eq(refreshTokenTable.parentRefreshTokenId, pointer));
+        if (!currentToken || !currentToken?.parentRefreshTokenId) break;
+        invalidTokenIds.push(currentToken.id);
+        pointer = currentToken.id;
+        if (!pointer) break;
+      }
+
+      await db
+        .update(refreshTokenTable)
+        .set({ revoked: true })
+        .where(inArray(refreshTokenTable.id, invalidTokenIds));
+    }
+
+    return valid;
   }
 
   public async logout(refreshToken: string): Promise<void> {
@@ -90,8 +141,9 @@ export class AuthService {
     userId: string,
     refreshToken?: string,
   ): Promise<Tokens> {
+    let parentId!: string;
     if (refreshToken) {
-      await db
+      const [token] = await db
         .update(refreshTokenTable)
         .set({ revoked: true })
         .where(
@@ -99,11 +151,15 @@ export class AuthService {
             eq(refreshTokenTable.userId, userId),
             eq(refreshTokenTable.token, refreshToken),
           ),
-        );
+        )
+        .returning({
+          id: refreshTokenTable.id,
+        });
+      parentId = token.id;
     }
     const [accessToken, refresh] = await Promise.all([
       this.createAccessToken(userId),
-      this.createRefreshToken(userId),
+      this.createRefreshToken(userId, parentId),
     ]);
     return {
       accessToken,
@@ -125,6 +181,7 @@ export class AuthService {
 
   private async createRefreshToken(
     userId: string,
+    refreshTokenId?: string,
     expiresAt?: Date,
   ): Promise<RefreshToken> {
     const token = `refresh_${randomstring.generate({
@@ -135,11 +192,13 @@ export class AuthService {
       expiresAt = new Date();
       expiresAt.setDate(expiresAt.getDate() + 90);
     }
+
     const [refreshToken] = await db
       .insert(refreshTokenTable)
       .values({
         token,
         userId,
+        parentRefreshTokenId: refreshTokenId,
         expiresAt: expiresAt.toISOString(),
       })
       .returning({

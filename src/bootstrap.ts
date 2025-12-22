@@ -1,4 +1,9 @@
-import { COOKIE_SECRET, REDIS_URL, SWAGGER_SERVERS } from '@/common/env';
+import {
+  COOKIE_SECRET,
+  NODE_ENV,
+  REDIS_URL,
+  SWAGGER_SERVERS,
+} from '@/common/env';
 import { auth } from '@/modules/auth/auth.plugin';
 import { jwk } from '@/modules/jwk/jwk.plugin';
 import { csrfProtection } from '@/plugins/csrf-protection';
@@ -22,6 +27,9 @@ export const bootstrap = fastifyPlugin<Options>(async function bootstrap(app) {
     nameSpace: 'RateLimit:',
     max: 120,
     timeWindow: ms('5m'),
+    allowList() {
+      return NODE_ENV === 'development';
+    },
   });
 
   await app.register(fastifyEtag);
