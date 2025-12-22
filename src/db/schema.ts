@@ -84,7 +84,6 @@ export const logTable = pgTable('log', {
   })
     .defaultNow()
     .notNull(),
-  userId: uuid('user_id').references(() => userTable.id),
   event: text('event').notNull(),
   data: json('data').notNull(),
 });

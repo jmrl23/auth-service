@@ -1,4 +1,4 @@
-import { logAction } from '@/common/log-action';
+import { dbLog } from '@/common/db';
 import { authenticated } from '@/modules/auth/handlers/authenticated';
 import { Login, loginSchema } from '@/modules/auth/schemas/login.schema';
 import {
@@ -48,13 +48,11 @@ export default asRouteFunction(async function (app) {
           expires: cookieExpiration,
         });
         reply.status(201);
-        logAction({
-          event: 'auth.register',
-          data: {
-            ip: request.ip,
-            username,
-            tokens,
-          },
+        dbLog('auth.register', {
+          ip: request.ip,
+          userId: request.session?.user?.id,
+          username,
+          tokens,
         });
         return {
           data: tokens,
@@ -96,13 +94,11 @@ export default asRouteFunction(async function (app) {
           expires: cookieExpiration,
         });
         reply.status(200);
-        logAction({
-          event: 'auth.login',
-          data: {
-            ip: request.ip,
-            username,
-            tokens,
-          },
+        dbLog('auth.login', {
+          ip: request.ip,
+          userId: request.session?.user?.id,
+          username,
+          tokens,
         });
         return {
           data: tokens,
@@ -144,14 +140,11 @@ export default asRouteFunction(async function (app) {
           expires: cookieExpiration,
         });
         reply.status(200);
-        logAction({
-          event: 'auth.refresh',
+        dbLog('auth.refresh', {
+          ip: request.ip,
           userId: request.session?.user?.id,
-          data: {
-            ip: request.ip,
-            refreshToken,
-            tokens,
-          },
+          refreshToken,
+          tokens,
         });
         return {
           data: tokens,
@@ -211,13 +204,10 @@ export default asRouteFunction(async function (app) {
         await this.auth.logout(refreshToken!);
         reply.status(200);
         reply.clearCookie('refresh-token');
-        logAction({
-          event: 'auth.logout',
+        dbLog('auth.logout', {
+          ip: request.ip,
           userId: request.session?.user?.id,
-          data: {
-            ip: request.ip,
-            refreshToken,
-          },
+          refreshToken,
         });
       },
     });

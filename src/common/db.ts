@@ -16,3 +16,10 @@ export const db = drizzle(DATABASE_URL, {
     config: { ex: 60 },
   }),
 });
+
+export async function dbLog(
+  event: string,
+  data: Record<string, unknown>,
+): Promise<void> {
+  await db.insert(schema.logTable).values({ event, data });
+}

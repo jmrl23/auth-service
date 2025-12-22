@@ -1,4 +1,5 @@
 import { bootstrap } from '@/bootstrap';
+import { dbLog } from '@/common/db';
 import { PORT, TRUST_PROXY } from '@/common/env';
 import { logger } from '@/common/logger';
 import { detect } from 'detect-port';
@@ -36,6 +37,7 @@ app.setErrorHandler(async function errorHandler(error) {
   const isHttpError = error instanceof HttpError;
   if (isHttpError && error.statusCode > 499) {
     this.log.error(error.stack ?? error.message);
+    dbLog('server.error', error);
   }
   return error;
 });

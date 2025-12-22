@@ -1,10 +1,11 @@
 import { REDIS_URL } from '@/common/env';
-import { gcloudKmsClient } from '@/common/gcloud-kms-client';
 import { JwkService } from '@/modules/jwk/jwk.service';
 import { KmsService } from '@/modules/kms/kms.service';
+import { KeyManagementServiceClient } from '@google-cloud/kms';
 import KeyvRedis from '@keyv/redis';
 import { createCache } from 'cache-manager';
 import fastifyPlugin from 'fastify-plugin';
+import { GoogleAuth } from 'google-auth-library';
 import Keyv from 'keyv';
 import ms from 'ms';
 
@@ -25,8 +26,13 @@ export const jwk = fastifyPlugin(
         }),
       ],
     });
+    const kmsClient = new KeyManagementServiceClient({
+      auth: new GoogleAuth({
+        scopes: ['https://www.googleapis.com/auth/cloudkms'],
+      }),
+    });
 
-    const kmsService = new KmsService(gcloudKmsClient);
+    const kmsService = new KmsService(kmsClient);
     const jwkService = new JwkService(cache, kmsService);
 
     app.decorate('jwk', jwkService);
