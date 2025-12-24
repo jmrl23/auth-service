@@ -17,35 +17,7 @@ export class JWKService {
     const CACHED_VALUE = await this.cache.get<jose.JWK[]>(CACHE_KEY);
     if (CACHED_VALUE) return CACHED_VALUE;
 
-    const versions = await this.kms.getKeyVersions(
-      CRYPTO_KEY_PATH,
-      'state = "ENABLED"',
-    );
-
-    const jwks = (
-      await Promise.all(
-        versions.map(async (version) => {
-          try {
-            if (!version.name) return null;
-            const publicKey = await this.kms.getPublicKey(version.name);
-            const valid =
-              typeof publicKey.pem === 'string' &&
-              typeof publicKey.algorithm === 'string' &&
-              publicKey.algorithm.includes('_SIGN_');
-            if (!valid || !publicKey.algorithm) return null;
-            const alg = this.kms.getAlgorithm(publicKey.algorithm);
-            if (!alg) return null;
-            const importedKey = await jose.importSPKI(publicKey.pem!, alg);
-            const jwk = await jose.exportJWK(importedKey);
-            const kid = version.name.split('/').pop()!;
-            const use = 'sig';
-            return { ...jwk, kid, use, alg };
-          } catch {
-            return null;
-          }
-        }),
-      )
-    ).filter((jwk) => jwk !== null);
+    const jwks = await this.kms.getJwks();
 
     await this.cache.set(CACHE_KEY, jwks, ms('1d'));
 
